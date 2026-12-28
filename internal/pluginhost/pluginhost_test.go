@@ -918,9 +918,10 @@ func TestManagerHandshakeMismatchDisablesAndContinues(t *testing.T) {
 			// briefly report an initial failure and recover via its retry loop
 			// under slow CI scheduling; wait for the recovered state before
 			// asserting the other plugin was not affected by the mismatch.
-			waitFor(t, 15*time.Second, "other plugin fs to become healthy", func() bool {
-				return m.Healthy("fs")
-			})
+			deadline := time.Now().Add(15 * time.Second)
+			for !m.Healthy("fs") && time.Now().Before(deadline) {
+				time.Sleep(20 * time.Millisecond)
+			}
 			if !m.Healthy("fs") {
 				t.Fatalf("other plugin fs not healthy; statuses=%+v", m.Status())
 			}
