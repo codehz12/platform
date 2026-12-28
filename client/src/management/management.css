@@ -1,0 +1,238 @@
+/* Unified server management overlay (PWA). Reuses admin.css/plugin-center.css. */
+.management-panel {
+  width: min(1180px, 100%);
+}
+
+.management-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  color: #a8b6ca;
+  font-size: 12px;
+}
+
+.management-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid #334155;
+  border-radius: 999px;
+  color: #cbd5e1;
+  background: #111c32;
+}
+
+.management-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+  padding: 4px;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #0b1220;
+}
+
+.management-tab {
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.management-tab[aria-selected='true'] {
+  border-color: #475569;
+  background: #1e293b;
+  color: #f1f5f9;
+}
+
+.management-tab:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.management-section h2 {
+  margin: 4px 0 10px;
+  font-size: 17px;
+}
+
+.management-empty,
+.management-hint,
+.management-local-lock {
+  color: #94a3b8;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.management-local-lock {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px dashed #475569;
+  border-radius: 6px;
+  background: #0b1220;
+}
+
+.management-local-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.management-local-actions button {
+  opacity: 0.65;
+}
+
+.management-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.management-card {
+  padding: 10px;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #111c32;
+}
+
+.management-card-value {
+  display: block;
+  margin-top: 4px;
+  font-size: 18px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.management-card-label {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.management-tab-error {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid #b91c1c;
+  border-radius: 6px;
+  background: #3b1218;
+  color: #fecaca;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.management-reconnect-hint {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid #854d0e;
+  border-radius: 6px;
+  background: #2c220c;
+  color: #fde68a;
+  font-size: 13px;
+}
+
+.management-plugin-host {
+  min-height: 0;
+}
+
+.management-plugin-host .plugin-center {
+  width: 100%;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.management-plugin-host .plugin-center-trust-banner {
+  margin-top: 0;
+}
+
+.management-app-row,.management-job-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  margin: 8px 0;
+  padding: 10px;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #111c32;
+  overflow-wrap: anywhere;
+}
+
+.management-app-state {
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.management-network {
+  margin: 14px 0;
+  padding-top: 12px;
+  border-top: 1px solid #334155;
+}
+
+.management-network h3 {
+  margin: 14px 0 6px;
+  font-size: 14px;
+  color: #cbd5e1;
+}
+
+.management-network .management-tab-error {
+  margin: 8px 0;
+}
+
+.management-diag-command {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.management-diag-command code {
+  padding: 6px 8px;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  background: #0b1220;
+  color: #f1f5f9;
+}
+
+.management-reason {
+  margin: 4px 0 0;
+  color: #fde68a;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.management-lock-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  background: #111c32;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.management-lock-row code {
+  color: #f1f5f9;
+}
+
+@media (max-width: 560px) {
+  .management-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .management-tab {
+    white-space: nowrap;
+  }
+}

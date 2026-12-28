@@ -1,0 +1,325 @@
+.browser-renderer {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--text, #e2e8f0);
+  background: var(--bg, #0f172a);
+  font-size: 0.875rem;
+}
+
+/* The hidden attribute wins over the flex/block layouts below. */
+.browser-renderer [hidden] {
+  display: none !important;
+}
+
+/* Compact single-row chrome: back, forward, reload, URL, go, menu. */
+.browser-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.35rem 0.4rem;
+  border-bottom: 1px solid var(--border, #334155);
+  background: var(--bg, #0f172a);
+  flex: 0 0 auto;
+  min-width: 0;
+  position: relative;
+}
+
+.browser-url-input,
+.browser-text-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--border, #475569);
+  border-radius: 0.4rem;
+  color: inherit;
+  background: var(--bg-elevated, #1e293b);
+  font: inherit;
+}
+
+.browser-url-input {
+  width: auto;
+}
+
+.browser-text-input {
+  flex: 1 1 8rem;
+}
+
+.browser-button {
+  flex: 0 0 auto;
+  min-height: 2rem;
+  padding: 0.32rem 0.55rem;
+  border: 1px solid var(--border, #475569);
+  border-radius: 0.4rem;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.browser-icon-button {
+  min-width: 2rem;
+  padding: 0.3rem 0.4rem;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.browser-button-primary {
+  border-color: var(--accent, #38bdf8);
+}
+
+.browser-button:disabled,
+.browser-url-input:disabled,
+.browser-text-input:disabled,
+.browser-element:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.browser-button:focus-visible,
+.browser-url-input:focus-visible,
+.browser-text-input:focus-visible,
+.browser-element:focus-visible {
+  outline: 2px solid var(--accent, #38bdf8);
+  outline-offset: 1px;
+}
+
+/* Menu popover anchored under the menu button. */
+.browser-menu {
+  position: absolute;
+  top: calc(100% + 0.2rem);
+  right: 0.4rem;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 10rem;
+  padding: 0.3rem;
+  border: 1px solid var(--border, #475569);
+  border-radius: 0.45rem;
+  background: var(--bg-elevated, #1e293b);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+}
+
+.browser-menu-item {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  border-color: transparent;
+}
+
+.browser-menu-item:hover {
+  border-color: var(--border, #475569);
+}
+
+.browser-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--border, #334155);
+  color: var(--muted, #94a3b8);
+  font-size: 0.75rem;
+  flex: 0 0 auto;
+  overflow-wrap: anywhere;
+}
+
+.browser-status-url,
+.browser-status-title {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.browser-status-title {
+  color: var(--text, #e2e8f0);
+}
+
+.browser-status-loading,
+.browser-status-truncated {
+  color: var(--muted, #94a3b8);
+}
+
+.browser-status-error {
+  color: var(--danger-text, #fecaca);
+}
+
+.browser-connection {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--danger, #f87171);
+  color: var(--danger-text, #fecaca);
+  background: color-mix(in srgb, var(--danger, #f87171) 14%, transparent);
+  font-size: 0.78rem;
+  flex: 0 0 auto;
+  overflow-wrap: anywhere;
+}
+
+/* The screenshot area owns all remaining height and never scrolls itself. */
+.browser-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: #fff;
+}
+
+.browser-screen {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #fff;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: crosshair;
+}
+
+.browser-screenshot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: fill;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  touch-action: none;
+  pointer-events: auto;
+}
+
+.browser-screenshot[src=""],
+.browser-screenshot:not([src]) {
+  display: none;
+}
+
+/* Optional accessibility elements drawer: overlays the bottom of the screen. */
+.browser-elements-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--browser-composer-height, 0px);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  max-height: 45%;
+  min-height: 0;
+  border-top: 1px solid var(--border, #334155);
+  background: var(--bg-elevated, #1e293b);
+  box-shadow: 0 -6px 18px rgb(0 0 0 / 0.35);
+}
+
+.browser-elements-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--border, #334155);
+  color: var(--muted, #94a3b8);
+  font-size: 0.78rem;
+  flex: 0 0 auto;
+}
+
+.browser-elements-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.browser-elements-close {
+  min-height: 1.6rem;
+  padding: 0.15rem 0.4rem;
+}
+
+.browser-elements {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.35rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.browser-element {
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--border, #334155);
+  border-radius: 0.35rem;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+}
+
+.browser-element:hover:not(:disabled) {
+  border-color: var(--accent, #38bdf8);
+}
+
+.browser-elements-hint {
+  padding: 0.35rem 0.5rem;
+  border-top: 1px solid var(--border, #334155);
+  color: var(--muted, #94a3b8);
+  font-size: 0.75rem;
+  flex: 0 0 auto;
+}
+
+/* Hidden until needed, and in flex flow so opening it shrinks the viewport. */
+.browser-composer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border, #334155);
+  background: var(--bg-elevated, #1e293b);
+  flex: 0 0 auto;
+}
+
+.browser-composer .browser-text-input {
+  flex: 1 1 9rem;
+  min-width: 6rem;
+}
+
+.browser-composer-close {
+  min-height: 1.9rem;
+  padding: 0.2rem 0.45rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .browser-menu,
+  .browser-elements-panel {
+    animation: browser-reveal 120ms ease-out;
+  }
+
+  @keyframes browser-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(-0.25rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

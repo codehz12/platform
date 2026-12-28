@@ -1,0 +1,68 @@
+.webapp-renderer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: var(--bg, #0f172a);
+  overflow: hidden;
+}
+
+.webapp-error {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  text-align: center;
+  color: var(--danger, #fecaca);
+  background: var(--bg, #0f172a);
+  overflow-wrap: anywhere;
+}
+
+.webapp-error[hidden],
+.webapp-connection[hidden],
+.webapp-loading[hidden] {
+  display: none;
+}
+
+.webapp-surface {
+  position: absolute;
+  inset: 0;
+}
+
+.webapp-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+
+.webapp-connection {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  text-align: center;
+  color: var(--text, #e2e8f0);
+  background: color-mix(in srgb, var(--bg, #0f172a) 86%, transparent);
+  backdrop-filter: blur(2px);
+}
+
+.webapp-loading {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  text-align: center;
+  color: var(--text, #e2e8f0);
+  background: var(--bg, #0f172a);
+}

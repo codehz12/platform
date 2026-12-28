@@ -1,0 +1,47 @@
+{
+  "files.exclude": {
+    "**/.cache": true,
+    "client/node_modules": true,
+    "client/dist": true
+  },
+  "search.exclude": {
+    "**/.cache": true,
+    "client/node_modules": true,
+    "client/pnpm-lock.yaml": true
+  },
+  "editor.formatOnSave": true,
+  "editor.tabSize": 2,
+  "files.eol": "\n",
+  "go.useLanguageServer": true,
+  "go.goroot": "~/.local/go",
+  "go.alternateTools": {
+    "gopls": "${workspaceFolder}/.tools/bin/gopls"
+  },
+  "go.toolsEnvVars": {
+    "GOCACHE": "${workspaceFolder}/.cache/go-build",
+    "GOMODCACHE": "${workspaceFolder}/.cache/go-mod",
+    "GOPATH": "${workspaceFolder}/.cache/go",
+    "GOBIN": "${workspaceFolder}/.tools/bin",
+    "GOTOOLCHAIN": "local",
+    "GOFLAGS": "-mod=mod",
+    "GOPROXY": "https://goproxy.cn,https://proxy.golang.org,direct"
+  },
+  "gopls": {
+    "build.env": {
+      "GOCACHE": "${workspaceFolder}/.cache/go-build",
+      "GOMODCACHE": "${workspaceFolder}/.cache/go-mod",
+      "GOPATH": "${workspaceFolder}/.cache/go",
+      "GOTOOLCHAIN": "local",
+      "GOFLAGS": "-mod=mod",
+      "GOPROXY": "https://goproxy.cn,https://proxy.golang.org,direct"
+    }
+  },
+  "typescript.tsdk": "client/node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "eslint.workingDirectories": [
+    {
+      "directory": "client",
+      "changeProcessCWD": true
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Shared paths for the workspace-local ARM64 test VM (TCG, no KVM required).
+# shellcheck shell=bash
+VM_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ASSETS="$VM_DIR/assets"
+QEMU_ROOT="$ASSETS/qemu-root"
+QEMU_SYSTEM_AARCH64="$QEMU_ROOT/usr/bin/qemu-system-aarch64"
+QEMU_IMG="$QEMU_ROOT/usr/bin/qemu-img"
+QEMU_LIBS="$QEMU_ROOT/usr/lib/x86_64-linux-gnu:$QEMU_ROOT/lib/x86_64-linux-gnu"
+QEMU_DATA_DIR="$QEMU_ROOT/usr/share/qemu"
+IMAGE="$ASSETS/noble-server-cloudimg-arm64.img"
+KERNEL="$ASSETS/vmlinuz.raw"
+ROOT_PARTUUID="${VM_ROOT_PARTUUID:-$(cat "$ASSETS/root-partuuid" 2>/dev/null || echo 3dac3eee-f0d4-4f73-8f9c-a0711eb5ff1c)}"
+INITRD="$ASSETS/initrd.img"
+FIRMWARE_CODE="$QEMU_ROOT/usr/share/AAVMF/AAVMF_CODE.fd"
+FIRMWARE_VARS_SRC="$QEMU_ROOT/usr/share/AAVMF/AAVMF_VARS.fd"
+RUN_DIR="$VM_DIR/run"
+DISK="$RUN_DIR/disk.qcow2"
+VARS="$RUN_DIR/AAVMF_VARS.fd"
+SEED="$RUN_DIR/seed.iso"
+PIDFILE="$RUN_DIR/qemu.pid"
+SERIAL_LOG="$RUN_DIR/serial.log"
+SSH_KEY="$VM_DIR/keys/id_ed25519"
+SSH_PORT="${VM_SSH_PORT:-2222}"
+SSH_USER="${VM_SSH_USER:-ubuntu}"
+SSH_OPTS=(-F /dev/null -i "$SSH_KEY" -p "$SSH_PORT" -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=3)

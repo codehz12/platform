@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- The WebView and DownloadManager only need network access. File access
+         used by the bridge goes through MediaStore / app-specific storage and
+         SAF; no storage permission is requested. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Self-update: after downloading and verifying an APK, the shell opens the
+         system install confirmation. The user must also allow unknown-source
+         installs for this app and confirm; installation is never silent. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <!-- Cleartext HTTP is permitted at the application level because the
+         local transfer browser (LocalBrowseActivity) is an explicit http/https
+         browser. The PWA WebView itself still only navigates its main frame to
+         the baked-in HTTPS origin (OriginPolicy) with mixed content blocked;
+         external http/https links from the PWA continue to open in the system
+         browser. -->
+    <application
+        android:allowBackup="false"
+        android:enableOnBackInvokedCallback="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.NativeApp"
+        android:usesCleartextTraffic="true">
+
+        <!-- Native WebView shell. Launches load the single HTTPS origin baked
+             into START_URL; a shared http/https URL is only appended to that
+             origin as the #web-download=<encoded-url> fragment. singleTask
+             delivers later shares through onNewIntent without stacking shells. -->
+        <activity
+            android:name="com.platform.pwa.shell.MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation|density"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:resizeableActivity="true"
+            android:windowSoftInputMode="adjustResize">
+            <meta-data
+                android:name="com.platform.pwa.shell.START_URL"
+                android:value="${nativeStartUrl}" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Share Target URL: text/plain only. The activity extracts the
+                 first http/https URL and never loads it as a top-level URL. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <!-- Minimal local transfer browser. Internal-only, isolated process and
+             WebView data directory, and no JavaScript bridge injection. -->
+        <activity
+            android:name="com.platform.pwa.shell.LocalBrowseActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation|density"
+            android:exported="false"
+            android:process=":transfer"
+            android:resizeableActivity="true"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Read-only access to committed staged transfer files. Not exported;
+             staged ids are random and writes are rejected by the provider. -->
+        <provider
+            android:name="com.platform.pwa.shell.TransferFileProvider"
+            android:authorities="com.platform.pwa.shell.files"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <!-- Read-only access to a downloaded, hash-verified self-update APK.
+             Only content://com.platform.pwa.shell.updates/apk/<versionCode> is
+             served; the install-confirmation intent grants temporary read
+             access to the system installer. Not exported. -->
+        <provider
+            android:name="com.platform.pwa.shell.UpdateFileProvider"
+            android:authorities="com.platform.pwa.shell.updates"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+    </application>
+</manifest>

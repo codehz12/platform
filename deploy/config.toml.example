@@ -1,0 +1,145 @@
+# 用户级部署示例配置（design/plan/deployment.md §5）。
+# 建议安装位置：~/.config/platform/config.toml（权限 0600）。
+#
+# 这是示例：尖括号占位（<user>、<uid>、<node>.<tailnet>.ts.net）必须全部替换，
+# 否则 platformd 会在启动校验时报错退出。不要在此文件写入 token、配对码、私钥
+# 或任何其他秘密。配置键只允许下面这些；未知键会被拒绝。
+
+# 首次启动必填：必须已存在且该用户可读写；用于首次创建默认 Session 并写入
+# state.json。之后以 state.json 为准，配置与已有 Session 不一致会拒绝启动。
+# 注意：workspaceRoot 是顶层键，必须写在第一个 [table] 之前。
+# P1：它是旧 P0 种子；一旦 stateDir/workspaces.json 已存在，以 registry 为准，
+# 忽略 workspaceRoot 与下面的 [[workspaces]]。仅首次启动或从 state v1 迁移时才
+# 读取种子。配置了 [[workspaces]] 时（全新启动）不再自动把 workspaceRoot 加为
+# ws-legacy；如需要旧工作区请显式列在种子中（见文件末尾注释）。种子根必须是
+# 已存在且可打开的目录；scopes 省略时默认为保守的 ["fs.read"]。
+workspaceRoot = "/home/<user>/workspace"
+
+# 可选 P1f 受信任插件仓库（本地配置；远端管理只能引用 repoId，不能传入 URL/公钥）。
+# 索引 URL 必须为 https；签名文件固定在 <indexUrl>.sig（Ed25519 detached，原始索
+# 引字节签名）。publicKeys 为 base64 编码的 32 字节 Ed25519 公钥，可配置多个用于
+# 轮换。仓库仅接受受信任插件；同 UID 运行、无 OS 沙箱，安装插件等价于授予服务用户
+# 代码执行权限。修改后重启 platformd 生效；不配置时只能使用内置插件。
+# 默认官方插件仓库（签名索引；私钥只保存在维护者本机，不在仓库中）。
+[[pluginRepos]]
+repoId = "platform"
+indexUrl = "https://raw.githubusercontent.com/codehz12/platform-plugins/main/index.json"
+publicKeys = ["W+FL86/4G+3Lw2PSbCEkG96QIKaP2uZCKKEjdWXMb0g="]
+#
+# 如需额外受信任仓库，可追加：
+# [[pluginRepos]]
+# repoId = "curated"
+# indexUrl = "https://plugins.example.invalid/index.json"
+# publicKeys = ["<base64-ed25519-public-key>"]
+
+# 可选 P1 多种子示例（首次启动/迁移；取消注释后替换 <user>）：
+# [[workspaces]]
+# workspaceId = "ws-legacy"
+# label = "Workspace"
+# root = "/home/<user>/workspace"
+# scopes = ["fs.read", "fs.write", "fs.delete", "pty.exec"]
+#
+# [[workspaces]]
+# workspaceId = "ws-home"
+# label = "Home"
+# root = "/home/<user>"
+# scopes = ["fs.read", "fs.write"]
+
+[listen]
+# 只允许回环地址（127.0.0.0/8、::1 或解析到回环的 localhost）；不得绑定 0.0.0.0/::。
+addr = "127.0.0.1"
+# 必须与 Tailscale Serve 的反代目标端口一致。
+port = 8787
+
+[pwa]
+# 必须与实际浏览器访问的 Tailscale HTTPS 源完全一致（scheme https、主机名精确、
+# 无路径、无查询、无片段、无尾斜杠）。换主机名会使旧设备密钥不可用，需撤销旧设备
+# 并重新配对。Tailscale 管理端需为该 tailnet 启用 MagicDNS 与 HTTPS。
+origin = "https://<node>.<tailnet>.ts.net"
+
+[web]
+# 可省略/留空：platformd 会从自身可执行文件位置推导发布集 web/
+# （~/.local/lib/platform/current/bin/platformd -> ~/.local/lib/platform/current/web）。
+# 也可以显式指定（替换 <user>）：
+# dir = "/home/<user>/.local/lib/platform/current/web"
+dir = "/home/<user>/.local/lib/platform/current/web"
+
+[admin]
+# access mode："managed"（operator/admin + remote 标志，旧默认）或 "owner"
+# （单用户个人服务器：所有未撤销配对设备有效 owner，远程管理/配对/撤销/工作区
+# 根管理可用；推荐新配置）。省略为 managed；修改后重启 platformd。
+mode = "managed"
+# 仅 managed 模式有意义；owner 模式忽略。需要 admin 角色设备 + remote=true 才
+# 向远程暴露 platform.admin.v1；本机 admin.sock/CLI/console 始终可用。
+remote = false
+
+[hostterm]
+# 可选（默认关闭）：发现当前用户主动运行在 tmux/GNU screen 中的会话并附着。
+# 不启用时 hostterm.v1 不会出现在 welcome.capabilities。启用前主机需有可用
+# 的 tmux 或 screen，且用户自己的 session socket 可访问；普通 GNOME Terminal /
+# 任意已有 bash/SSH 会话无法被发现。sources 只允许 "tmux" / "screen" 白名单。
+# 平台只附着/断开自己的 mux 客户端，不创建/停止/杀死主机会话。
+enabled = false
+sources = ["tmux", "screen"]
+
+# 可选 Wave 3：DSH Web（内置首方适配器，默认关闭；不是市场插件）。
+# 需要独立 app origin（与 pwa.origin 同 hostname、不同端口）和第二个
+# Tailscale Serve HTTPS 映射；command 建议使用绝对路径（systemd 用户服务的
+# PATH 通常不含 npx/npm 目录）。home 留空使用 <state.dir>/dsh 隔离目录。
+# [webapps]
+# enabled = true
+# origin = "https://<node>.<tailnet>.ts.net:8443"
+# listen = "127.0.0.1:8790"
+#
+# [dsh]
+# enabled = true
+# command = "/absolute/path/to/dsh"
+# home = ""
+#
+# 或接入本机已运行的 DSH Web（共享它的已有 sessions/tasks；不启动/停止 DSH）：
+# [dsh]
+# enabled = true
+# attach = "http://127.0.0.1:3080"
+# secret_file = "/home/<user>/.dsh/.credentials.yaml"
+#
+# 可选 Wave 5：code-server（受管内置插件；需外部 standalone 二进制与第二个 Serve 端口）
+# [code-server]
+# enabled = true
+# origin = "https://<node>.<tailnet>.ts.net:8444"
+# listen = "127.0.0.1:8791"
+# command = "/absolute/path/to/code-server"
+# workspace = "/home/<user>/workspace"
+# auth = "none"
+#
+# Wave 16 可选：从桌面 VS Code profile 单向同步安全子集（默认关闭；仅本机配置）
+# 启动 code-server 前执行，失败只记 warning 并继续。桌面是模板：code-server 里对
+# settings 的修改会在下次同步被覆盖；不复制 globalStorage/workspaceStorage/
+# state.vscdb*/secrets/History/cache/profiles。桌面与 code-server 版本/扩展许可证
+# 兼容性由用户负责；扩展目录可能很大，首次启动会变慢。
+# sync_profile = true
+# profile_source = "/home/<user>/.config/Code/User"   # 必须是非空绝对已存在目录
+# sync_extensions = false                             # 可选；默认关闭
+# extensions_source = "/home/<user>/.vscode/extensions"
+# 注意：profile_source/extensions_source 不得与 code-server 的目标目录重叠；
+# extensions_dir 保持独立，不得直接指向桌面扩展目录。
+
+# Wave 7 可选：语义浏览器（受管内置插件 platform-browser；headless Chromium）
+# 默认关闭；command 指向 Chromium/Chrome 可执行文件，profile 持久化在 <state>/browser/profiles
+# [browser]
+# enabled = true
+# command = "/home/<user>/ubuntu_go/chromium-1260/chrome-linux64/chrome"
+
+[state]
+# 用户级状态目录；启动时创建/使用，权限 0700。保存在 state.json、devices.json。
+# 省略时默认 $XDG_STATE_HOME/platform 或 $HOME/.local/state/platform。
+dir = "/home/<user>/.local/state/platform"
+
+[runtime]
+# 运行目录（插件 socket、锁、admin.sock）；不持久。建议使用 systemd 提供的
+# $XDG_RUNTIME_DIR/platform（例如 /run/user/<uid>/platform）；省略时按
+# $XDG_RUNTIME_DIR/platform 推导，XDG_RUNTIME_DIR 不存在时需要显式设置。
+dir = "/run/user/<uid>/platform"
+
+[log]
+# debug / info / warn / error；即使 debug 也不输出 token、配对码、nonce、payload。
+level = "info"

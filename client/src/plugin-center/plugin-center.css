@@ -1,0 +1,411 @@
+.plugin-center-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  overflow: auto;
+  padding: 1rem;
+  background: rgb(2 6 23 / 78%);
+}
+
+.plugin-center {
+  width: min(68rem, 100%);
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: inherit;
+  line-height: 1.5;
+}
+
+.plugin-center-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.plugin-center-header h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.plugin-center-header-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.plugin-center button,
+.plugin-center input,
+.plugin-center select {
+  font: inherit;
+}
+
+.plugin-center button {
+  min-height: 34px;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid #475569;
+  border-radius: 7px;
+  background: #1e293b;
+  color: #e2e8f0;
+  cursor: pointer;
+}
+
+.plugin-center button:hover:not(:disabled) {
+  background: #334155;
+}
+
+.plugin-center button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.plugin-center-trust-banner {
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #854d0e;
+  border-radius: 8px;
+  background: #2c220c;
+  color: #fde68a;
+  font-size: 0.86rem;
+}
+
+.plugin-center-trust-banner p {
+  margin: 0;
+}
+
+.plugin-center-tabs {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0.75rem 0;
+  border-bottom: 1px solid #334155;
+  padding-bottom: 0.5rem;
+  overflow-x: auto;
+}
+
+.plugin-center-tabs button[aria-selected='true'] {
+  border-color: #38bdf8;
+  background: #075985;
+  color: #f0f9ff;
+}
+
+.plugin-center-error {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #b91c1c;
+  border-radius: 8px;
+  background: #3b1218;
+  color: #fecaca;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.plugin-center-operation {
+  margin: 0.5rem 0;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #111c32;
+  color: #cbd5e1;
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}
+
+.plugin-center-operation[data-state='failed'] {
+  border-color: #b91c1c;
+  color: #fecaca;
+}
+
+.plugin-center-operation[data-state='succeeded'] {
+  border-color: #15803d;
+  color: #bbf7d0;
+}
+
+.plugin-center-reconnect-hint {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #0f766e;
+  border-radius: 8px;
+  background: #123b3a;
+  color: #99f6e4;
+  font-size: 0.86rem;
+}
+
+.plugin-center-section {
+  margin-top: 0.75rem;
+}
+
+.plugin-center-section h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.plugin-center-plugin-row,
+.plugin-center-market-card,
+.plugin-center-job-row {
+  margin-bottom: 0.65rem;
+  padding: 0.65rem;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #111c32;
+}
+
+.plugin-center-plugin-title,
+.plugin-center-market-title {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.plugin-center-meta {
+  color: #a8b6ca;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.plugin-center-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.35rem 0;
+}
+
+.plugin-center-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 2px 7px;
+  border: 1px solid #475569;
+  border-radius: 999px;
+  background: #172033;
+  color: #cbd5e1;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.plugin-center-badge-repo { border-color: #3b82f6; background: #172554; color: #bfdbfe; }
+.plugin-center-badge-ok { border-color: #15803d; background: #12301f; color: #bbf7d0; }
+.plugin-center-badge-warn { border-color: #a16207; background: #33270d; color: #fde68a; }
+.plugin-center-badge-error { border-color: #b91c1c; background: #3b1218; color: #fecaca; }
+.plugin-center-badge-muted { border-color: #64748b; background: #1e293b; color: #cbd5e1; }
+.plugin-center-badge-update { border-color: #7c3aed; background: #2e1065; color: #ddd6fe; }
+.plugin-center-badge-extension { border-color: #0f766e; background: #123b3a; color: #99f6e4; }
+.plugin-center-badge-installed { border-color: #2563eb; background: #172554; color: #bfdbfe; }
+.plugin-center-badge-caps { border-color: #64748b; background: #1e293b; color: #cbd5e1; }
+
+.plugin-center-plugin-error {
+  margin: 0.4rem 0;
+  padding: 0.4rem 0.5rem;
+  border-left: 3px solid #b91c1c;
+  border-radius: 4px;
+  background: #2b1117;
+  color: #fecaca;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.plugin-center-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.plugin-center-market-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.plugin-center-market-search-label,
+.plugin-center-market-repo-label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #a8b6ca;
+  font-size: 0.82rem;
+}
+
+.plugin-center-market-search,
+.plugin-center-market-repo {
+  min-height: 34px;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #475569;
+  border-radius: 7px;
+  background: #0b1220;
+  color: #e2e8f0;
+}
+
+.plugin-center-market-count {
+  color: #cbd5e1;
+  font-size: 0.82rem;
+}
+
+.plugin-center-market-repo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.plugin-center-market-repo-title {
+  color: #cbd5e1;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.plugin-center-market-version {
+  margin-top: 0.45rem;
+  padding: 0.45rem;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  background: #0b1220;
+}
+
+.plugin-center-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #cbd5e1;
+  font-size: 0.82rem;
+}
+
+.plugin-center-details {
+  margin-top: 0.5rem;
+  border: 1px solid #334155;
+  border-radius: 7px;
+  background: #0b1220;
+}
+
+.plugin-center-details > summary {
+  min-height: 36px;
+  padding: 0.45rem 0.6rem;
+  color: #cbd5e1;
+  cursor: pointer;
+  user-select: none;
+}
+
+.plugin-center-details-body {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.5rem 0.6rem;
+  border-top: 1px solid #334155;
+}
+
+.plugin-center-details-version {
+  padding: 0.45rem;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  background: #111c32;
+}
+
+.plugin-center-details-version-title {
+  margin-bottom: 0.25rem;
+  color: #e2e8f0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.plugin-center-details-line {
+  margin: 2px 0;
+  color: #a8b6ca;
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.plugin-center-details-note {
+  padding: 0.45rem;
+  border: 1px solid #854d0e;
+  border-radius: 6px;
+  background: #2c220c;
+  color: #fde68a;
+  font-size: 0.78rem;
+}
+
+.plugin-center-public-market {
+  margin-top: 0.75rem;
+  padding: 0.65rem;
+  border: 1px dashed #475569;
+  border-radius: 8px;
+  background: #111827;
+  color: #cbd5e1;
+  font-size: 0.84rem;
+}
+
+.plugin-center-public-market p {
+  margin: 0.3rem 0 0;
+}
+
+.plugin-center-empty {
+  margin: 0.4rem 0;
+  color: #a8b6ca;
+  font-size: 0.86rem;
+}
+
+.plugin-center-health {
+  margin: 0.3rem 0;
+  color: #cbd5e1;
+  font-size: 0.85rem;
+}
+
+.plugin-center-job-row {
+  font-size: 0.84rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .plugin-center-overlay {
+    padding: 0;
+  }
+
+  .plugin-center {
+    max-height: 100dvh;
+    min-height: 100dvh;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+  }
+
+  .plugin-center-header {
+    align-items: flex-start;
+  }
+
+  .plugin-center-market-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .plugin-center-market-search-label,
+  .plugin-center-market-repo-label {
+    flex-wrap: wrap;
+  }
+
+  .plugin-center-market-search,
+  .plugin-center-market-repo {
+    flex: 1 1 10rem;
+  }
+
+  .plugin-center-actions {
+    align-items: stretch;
+  }
+
+  .plugin-center-actions button {
+    flex: 1 1 auto;
+  }
+}
+
+.plugin-center-managed-warning {
+  flex-basis: 100%;
+  color: var(--warn, #fbbf24);
+}

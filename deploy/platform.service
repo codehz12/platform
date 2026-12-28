@@ -1,0 +1,27 @@
+# 用户级 systemd 单元（design/plan/deployment.md §3；已裁决：用户级 + enable-linger）。
+# 安装位置：~/.config/systemd/user/platform.service
+#
+# 安装/启用（以目标用户身份，不使用 sudo）：
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now platform.service
+#   loginctl enable-linger "$USER"
+#
+# 服务只监听回环地址；外部 HTTPS/WSS 入口由 Tailscale Serve 终止 TLS 并反代到
+# http://127.0.0.1:<listen.port>（默认 8787）。不要在单元里放凭据/配对码/token。
+# unit 只拉起内核 platformd；platform-pty / platform-fs / 可选 platform-hostterm 由内核作为子进程启动与监管。
+[Unit]
+Description=Platform P0 server
+
+[Service]
+Type=simple
+ExecStart=%h/.local/lib/platform/current/bin/platformd --config=%h/.config/platform/config.toml
+Restart=on-failure
+RestartSec=3
+# 资源兜底；数值按实测调整（应用层协议/流上限是主防护）。
+LimitNOFILE=65536
+TasksMax=1024
+# 可选：环境变量覆盖文件（权限建议 0600，不要放凭据；不存在时 systemd 忽略）。
+# EnvironmentFile=-%h/.config/platform/env
+
+[Install]
+WantedBy=default.target

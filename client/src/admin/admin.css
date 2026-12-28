@@ -1,0 +1,494 @@
+/* Remote admin panel (platform.admin.v1). Standalone overlay, no external assets. */
+.admin-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: auto;
+  padding: 16px;
+  background: rgba(2, 6, 23, 0.78);
+  color: #e5edf8;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans CJK SC', sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.admin-panel {
+  box-sizing: border-box;
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  padding: 16px;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  background: #0f172a;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+}
+
+.admin-panel *,
+.admin-panel *::before,
+.admin-panel *::after {
+  box-sizing: border-box;
+}
+
+.admin-panel h2,
+.admin-panel h3 {
+  margin: 18px 0 8px;
+  font-size: 16px;
+}
+
+.admin-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.admin-header h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.admin-header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-panel button,
+.admin-panel input,
+.admin-panel select {
+  font: inherit;
+  color: inherit;
+}
+
+.admin-panel button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  background: #1e293b;
+  color: #f1f5f9;
+  cursor: pointer;
+}
+
+.admin-panel button:hover:not(:disabled) {
+  background: #27364f;
+}
+
+.admin-panel button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.admin-panel input[type='text'],
+.admin-panel input[type='search'] {
+  min-height: 36px;
+  max-width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  background: #0b1220;
+  color: #f1f5f9;
+}
+
+.admin-warning {
+  margin: 12px 0;
+  padding: 8px 10px;
+  border: 1px solid #854d0e;
+  border-radius: 6px;
+  background: #2c220c;
+  color: #fde68a;
+}
+
+.admin-local-only {
+  margin: 8px 0;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.admin-error {
+  margin: 10px 0;
+  padding: 8px 10px;
+  border: 1px solid #b91c1c;
+  border-radius: 6px;
+  background: #3b1218;
+  color: #fecaca;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.admin-operation {
+  margin: 10px 0;
+  padding: 8px 10px;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  background: #111c32;
+  color: #cbd5e1;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.admin-operation[data-state='failed'] {
+  border-color: #b91c1c;
+  color: #fecaca;
+}
+
+.admin-operation[data-state='succeeded'] {
+  border-color: #15803d;
+  color: #bbf7d0;
+}
+
+.admin-section {
+  margin-top: 14px;
+}
+
+.admin-row,
+.admin-card {
+  margin: 8px 0;
+  padding: 10px;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #111c32;
+}
+
+.admin-card-title,
+.admin-workspace-title,
+.admin-plugin-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.admin-meta {
+  margin: 4px 0;
+  color: #a8b6ca;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.admin-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.admin-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 8px;
+}
+
+.admin-scope-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 6px;
+  border-top: 1px solid #334155;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.admin-available-repo {
+  margin-top: 10px;
+}
+
+.admin-available-version {
+  margin: 6px 0;
+  padding-left: 10px;
+  border-left: 2px solid #334155;
+}
+
+.admin-empty {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .admin-overlay {
+    padding: 0;
+  }
+
+  .admin-panel {
+    min-height: 100%;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    padding: 12px;
+  }
+
+  .admin-panel button {
+    min-height: 40px;
+  }
+
+  .admin-table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+/* --- P1.5 marketplace/catalog storefront additions -----------------------
+   Kept self-contained: no external images/fonts. All cards/details remain
+   readable on small screens. */
+.admin-marketplace-note {
+  margin: 6px 0 10px;
+  padding: 8px 10px;
+  border: 1px dashed #475569;
+  border-radius: 8px;
+  background: #0b1220;
+  color: #cbd5e1;
+}
+
+.admin-market-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+  margin: 8px 0 10px;
+  padding: 10px;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #0b1220;
+}
+
+.admin-market-search-label,
+.admin-market-repo-label {
+  display: flex;
+  flex: 1 1 12rem;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.admin-market-search {
+  width: 100%;
+  min-width: 0;
+}
+
+.admin-market-repo {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  background: #0f172a;
+  color: #f1f5f9;
+  font: inherit;
+}
+
+.admin-market-count {
+  flex: 0 0 auto;
+  color: #94a3b8;
+  font-size: 12px;
+  padding-bottom: 8px;
+}
+
+.admin-market-list {
+  min-width: 0;
+}
+
+.admin-market-repo-group {
+  margin-top: 12px;
+  padding-top: 4px;
+}
+
+.admin-market-repo-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.admin-market-card {
+  border-color: #3b4d68;
+}
+
+.admin-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 6px 0;
+}
+
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 2px 7px;
+  border: 1px solid #475569;
+  border-radius: 999px;
+  background: #172033;
+  color: #cbd5e1;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.admin-badge-repo {
+  border-color: #3b82f6;
+  background: #172554;
+  color: #bfdbfe;
+}
+
+.admin-badge-ok {
+  border-color: #15803d;
+  background: #12301f;
+  color: #bbf7d0;
+}
+
+.admin-badge-warn {
+  border-color: #a16207;
+  background: #33270d;
+  color: #fde68a;
+}
+
+.admin-badge-error {
+  border-color: #b91c1c;
+  background: #3b1218;
+  color: #fecaca;
+}
+
+.admin-badge-muted {
+  border-color: #64748b;
+  background: #1e293b;
+  color: #cbd5e1;
+}
+
+.admin-badge-update {
+  border-color: #7c3aed;
+  background: #2e1065;
+  color: #ddd6fe;
+}
+
+.admin-badge-extension {
+  border-color: #0f766e;
+  background: #123b3a;
+  color: #99f6e4;
+}
+
+.admin-plugin-error {
+  margin: 6px 0;
+  padding: 6px 8px;
+  border-left: 3px solid #b91c1c;
+  border-radius: 4px;
+  background: #2b1117;
+  color: #fecaca;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.admin-market-details {
+  margin-top: 8px;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #0b1220;
+}
+
+.admin-market-details > summary {
+  padding: 8px 10px;
+  color: #cbd5e1;
+  cursor: pointer;
+  user-select: none;
+}
+
+.admin-market-details > summary:hover {
+  color: #f8fafc;
+}
+
+.admin-details-body {
+  display: grid;
+  gap: 8px;
+  padding: 8px 10px 10px;
+  border-top: 1px solid #334155;
+}
+
+.admin-details-version {
+  padding: 8px;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  background: #111c32;
+}
+
+.admin-details-version-title {
+  margin-bottom: 4px;
+  color: #e2e8f0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.admin-details-line {
+  margin: 2px 0;
+  color: #a8b6ca;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.admin-details-note {
+  padding: 8px;
+  border: 1px solid #854d0e;
+  border-radius: 6px;
+  background: #2c220c;
+  color: #fde68a;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.admin-plugin-row .admin-badges {
+  margin-top: 4px;
+}
+
+@media (max-width: 640px) {
+  .admin-market-controls {
+    align-items: stretch;
+  }
+
+  .admin-market-search-label,
+  .admin-market-repo-label {
+    flex-basis: 100%;
+  }
+
+  .admin-market-count {
+    padding-bottom: 0;
+  }
+
+  .admin-market-repo-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-actions {
+    align-items: stretch;
+  }
+
+  .admin-actions button {
+    flex: 1 1 auto;
+  }
+
+  .admin-market-details > summary {
+    min-height: 40px;
+  }
+}

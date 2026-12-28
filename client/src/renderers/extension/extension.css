@@ -1,0 +1,76 @@
+.extension-renderer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+  height: 100%;
+  overflow: auto;
+}
+
+.extension-error {
+  color: #b42318;
+  background: #fef3f2;
+  border: 1px solid #fecdca;
+  border-radius: 4px;
+  padding: 0.5rem 0.75rem;
+}
+
+.extension-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+}
+
+.extension-heading {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.extension-text {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.extension-status {
+  padding: 0.35rem 0.6rem;
+  border-radius: 4px;
+  background: #eff8ff;
+}
+
+.extension-status[data-tone="error"] {
+  background: #fef3f2;
+  color: #b42318;
+}
+
+.extension-status[data-tone="warn"] {
+  background: #fffaeb;
+  color: #b54708;
+}
+
+.extension-button {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.extension-hint,
+.extension-action-status {
+  font-size: 0.85em;
+  color: #475467;
+}
+
+.extension-surface {
+  flex: 1;
+  min-height: 12rem;
+}
+
+.extension-surface iframe {
+  width: 100%;
+  height: 100%;
+  min-height: 12rem;
+  border: 1px solid #d0d5dd;
+  border-radius: 4px;
+  background: #fff;
+}

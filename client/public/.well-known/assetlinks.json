@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.platform.pwa",
+      "sha256_cert_fingerprints": [
+        "27:DB:57:A7:B1:00:4E:82:73:95:77:65:32:04:D7:27:E8:DA:FC:99:C2:8F:E5:3D:3A:AE:DF:CB:EC:19:DC:55"
+      ]
+    }
+  }
+]

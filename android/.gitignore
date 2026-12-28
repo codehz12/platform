@@ -1,0 +1,14 @@
+# Gradle / Android build output (never commit)
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+
+# Signing material: the release key is private and never committed.
+# Back it up separately; losing it prevents upgrading an installed app.
+keystore/
+*.jks
+*.keystore

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Theme used while the TWA launcher starts and by the Custom Tab fallback.
+         AppCompat is already a transitive dependency of androidbrowserhelper. -->
+    <style name="Theme.LauncherActivity" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/twa_background</item>
+        <item name="android:statusBarColor">@color/twa_background</item>
+        <item name="android:navigationBarColor">@color/twa_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="colorPrimary">@color/twa_background</item>
+        <item name="colorPrimaryDark">@color/twa_background</item>
+        <item name="colorAccent">@color/twa_accent</item>
+    </style>
+</resources>

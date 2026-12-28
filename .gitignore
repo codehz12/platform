@@ -1,0 +1,30 @@
+# 构建与本地缓存
+/.cache/
+/.tools/
+/bin/
+client/node_modules/
+client/dist/
+client/.vite/
+# 发布集产物
+/dist/
+coverage/
+*.test
+*.out
+
+# Android TWA：构建产物与签名材料（绝不提交；android/.gitignore 同步忽略）
+/android/.gradle/
+/android/.kotlin/
+/android/build/
+/android/app/build/
+/android/local.properties
+/android/keystore/
+*.jks
+*.keystore
+
+# 编辑器
+.vscode/.history/
+
+# ARM64 test VM：镜像/固件/密钥/运行盘不提交
+/vm/arm64/assets/
+/vm/arm64/keys/
+/vm/arm64/run/
