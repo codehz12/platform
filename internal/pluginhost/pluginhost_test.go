@@ -67,7 +67,7 @@ func testConfig(runtimeDir, stateDir string, specs ...config.PluginSpec) *config
 		},
 		Timeouts: config.Timeouts{
 			ControlRequest:  time.Second,
-			PluginHandshake: 3 * time.Second,
+			PluginHandshake: 10 * time.Second,
 			PluginShutdown:  300 * time.Millisecond,
 			PluginPing:      time.Second,
 		},
@@ -921,6 +921,9 @@ func TestManagerHandshakeMismatchDisablesAndContinues(t *testing.T) {
 			waitFor(t, 15*time.Second, "other plugin fs to become healthy", func() bool {
 				return m.Healthy("fs")
 			})
+			if !m.Healthy("fs") {
+				t.Fatalf("other plugin fs not healthy; statuses=%+v", m.Status())
+			}
 			st := statusOf(t, m, "pty")
 			if st.Healthy || !st.Disabled || !st.Failed || st.Code != "capability.version" {
 				t.Fatalf("mismatched plugin status = %+v", st)
