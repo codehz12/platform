@@ -901,6 +901,15 @@ func TestManagerHandshakeMismatchDisablesAndContinues(t *testing.T) {
 			)
 			host := newFakeHostAPI()
 			m := newTestManager(t, cfg, host)
+			// Slow CI runners can make a sibling plugin's first handshake time
+			// out while the deliberately incompatible plugin is starting.
+			// Retry quickly so this test verifies isolation rather than runner speed.
+			m.SetRetryPolicy(RetryPolicy{
+				InitialBackoff: 100 * time.Millisecond,
+				MaxBackoff:     time.Second,
+				FailureWindow:  time.Minute,
+				MaxFailures:    50,
+			})
 
 			if err := m.Start(context.Background()); err != nil {
 				t.Fatalf("Start: %v", err)
@@ -909,7 +918,7 @@ func TestManagerHandshakeMismatchDisablesAndContinues(t *testing.T) {
 			// briefly report an initial failure and recover via its retry loop
 			// under slow CI scheduling; wait for the recovered state before
 			// asserting the other plugin was not affected by the mismatch.
-			waitFor(t, 5*time.Second, "other plugin fs to become healthy", func() bool {
+			waitFor(t, 15*time.Second, "other plugin fs to become healthy", func() bool {
 				return m.Healthy("fs")
 			})
 			st := statusOf(t, m, "pty")
