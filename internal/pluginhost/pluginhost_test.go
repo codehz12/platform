@@ -103,6 +103,18 @@ func waitFor(t *testing.T, timeout time.Duration, what string, cond func() bool)
 	}
 }
 
+// shortTempDir avoids Linux's ~108-byte Unix socket path limit when a long
+// subtest name makes t.TempDir() paths too deep for runtimeDir/plugins/*.sock.
+func shortTempDir(t *testing.T, prefix string) string {
+	t.Helper()
+	dir, err := os.MkdirTemp("/tmp", prefix)
+	if err != nil {
+		t.Fatalf("short temp dir: %v", err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(dir) })
+	return dir
+}
+
 func statusOf(t *testing.T, m *Manager, pluginID string) PluginStatus {
 	t.Helper()
 	for _, st := range m.Status() {
@@ -895,7 +907,10 @@ func TestManagerHandshakeMismatchDisablesAndContinues(t *testing.T) {
 			root := t.TempDir()
 			marker := filepath.Join(root, "marker.jsonl")
 			extra := append([]string{"--marker=" + marker}, tc.extra...)
-			cfg := testConfig(filepath.Join(root, "run"), filepath.Join(root, "state"),
+			// The long subtest name plus socket path can exceed the Unix
+			// socket path limit on CI; keep only runtime dir short.
+			runtimeDir := shortTempDir(t, "ph-")
+			cfg := testConfig(runtimeDir, filepath.Join(root, "state"),
 				helperSpec("pty", "pty.v1", tc.mode, extra...),
 				helperSpec("fs", "fs.v1", "normal"),
 			)
