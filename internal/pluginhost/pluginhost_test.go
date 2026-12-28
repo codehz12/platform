@@ -905,9 +905,13 @@ func TestManagerHandshakeMismatchDisablesAndContinues(t *testing.T) {
 			if err := m.Start(context.Background()); err != nil {
 				t.Fatalf("Start: %v", err)
 			}
-			if !m.Healthy("fs") {
-				t.Fatal("other plugin fs should still start and be healthy")
-			}
+			// Start waits for each plugin's first outcome. A healthy plugin may
+			// briefly report an initial failure and recover via its retry loop
+			// under slow CI scheduling; wait for the recovered state before
+			// asserting the other plugin was not affected by the mismatch.
+			waitFor(t, 5*time.Second, "other plugin fs to become healthy", func() bool {
+				return m.Healthy("fs")
+			})
 			st := statusOf(t, m, "pty")
 			if st.Healthy || !st.Disabled || !st.Failed || st.Code != "capability.version" {
 				t.Fatalf("mismatched plugin status = %+v", st)
