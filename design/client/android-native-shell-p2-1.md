@@ -77,3 +77,12 @@
 - Android 15/16 强制 edge-to-edge：`MainActivity` 不再直接把 WebView 作为 content view，而是 `FrameLayout` 包裹 WebView，按 `systemBars | displayCutout | ime` insets 设置容器 padding；API<30 用 `getSystemWindowInset*`。
 - Manifest：`resizeableActivity=true`，`configChanges` 增加 `screenLayout|smallestScreenSize|keyboard|navigation|density`，横竖屏/分屏/折叠屏尺寸变化不重建 WebView。
 - 模拟器验证 320×640、800×1280、1280×800 三种尺寸（截图在 `$HOME/android-emulator/logs/res-*.png`）；状态栏/导航栏不再覆盖 PWA。真机 IME/分屏/折叠屏仍需验证。
+
+## 8. 前台保活与恢复（2026-12-29）
+
+- 原生壳新增 `PlatformKeepAliveService`（`specialUse` FGS）：`MainActivity.onCreate/onResume` 启动，`startForeground` 显示常驻通知（渠道 `platform_keepalive`，低重要性；内容点击返回 `MainActivity`，动作“暂停后台保活”）。
+- Manifest 增加 `FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_SPECIAL_USE`、`POST_NOTIFICATIONS`，service `stopWithTask=true` 和 `PROPERTY_SPECIAL_USE_FGS_SUBTYPE`；Android 13+ 请求通知权限，拒绝时仍可启动但通知可能不可见并给 Toast；不使用 WakeLock/WifiLock、不做开机自启。
+- 生命周期：`onPause` 仍 `WebView.onPause()`；`onResume` 调 `WebView.onResume()` 后执行 `window.__platformOnForeground?.()` 并恢复 FGS（通知栏“暂停”只暂停到下次前台恢复）；返回退出（`isFinishing`）和划掉任务停止服务。
+- PWA：`ClientController` 在 `view/visible` 时监听 `visibilitychange`、`pageshow`、`focus`、`online`，若连接处于 `disconnected`/`reconnecting` 调用幂等 `Connection.connect()`（重连退避期间 `connect()` 会 `retryNow()`），不重建 Shell；同时暴露 `window.__platformOnForeground` 给原生壳。
+- 验证（Android 16 x86_64 模拟器，debug APK）：允许通知后 `dumpsys activity services` 显示 `PlatformKeepAliveService isForeground=true`；HOME 25–30 秒返回后 PID 相同、WebView 显示原 Shell（未重载）；通知栏“暂停后台保活”后 service 消失，回到应用后 service 恢复。真机/Doze/厂商 ROM 仍需验证。
+- 限制：前台服务不能保证不被强制停止；TWA/纯 PWA 无法使用该机制；没有把协议连接下沉到原生 Service，因此后台期间仍可能断流，但回到前台会立即重连；后续若需要后台持续传输再评估 native service。

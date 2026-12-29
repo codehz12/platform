@@ -164,8 +164,7 @@ WebRTC/下载上传自动化仍不在该 View 中。
 - Chrome 分享 URL 到 `Platform Native` 会在文件视图预填“从网页取回”面板；
 - 文件行“发送到网页”暂存工作区文件并打开本地取送页，网页文件选择器可选“本地文件/服务器文件”；
 - 本地取送页独立进程、无 PWA bridge；网页下载落系统 Downloads，回传工作区仍需在 PWA 文件视图上传；
-- 尚未实现：Keystore、WebView Extension host、后台服务/通知、服务器工作区
-  DocumentsProvider、网站 blob/data 下载自动拦截；真实平板中文 IME/iframe/Doze 仍需验证。
+- 尚未实现：Keystore、WebView Extension host、服务器工作区 DocumentsProvider、网站 blob/data 下载自动拦截；真实平板中文 IME/iframe/Doze 仍需验证。原生壳已有前台服务后台保活（常驻通知，可暂停），见 [android-twa.md](android-twa.md) §14。
 
 ## 网络连接诊断
 
@@ -189,3 +188,8 @@ tailscale serve status
 
 状态/日志文件位置见 [quickstart.md](quickstart.md) §8。日志不包含 token/Cookie/文件
 内容；不要把 `platform console` 暴露到 LAN/Tailscale，它是本机 break-glass。
+
+
+## 后台保活（原生壳）
+
+Platform Native 默认使用前台服务 + 常驻通知保持进程/WebView，切到后台再回来不会因为进程被回收而重新加载；连接断了会在回到前台时立即重连。通知栏可点“暂停后台保活”，回到应用后恢复默认；从最近任务划掉应用会停止服务。TWA/纯 PWA 不支持该机制；Android 强制停止或厂商省电仍可能杀进程。详见 [android-twa.md](android-twa.md) §14。

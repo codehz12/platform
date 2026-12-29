@@ -203,7 +203,7 @@ $ scripts/build-android.sh             # release, assetlinks 一致
 
 - 未做真机/模拟器安装与启动验证，未做 `adb` 校验；Tailscale Serve 与在线 assetlinks 已验证可达/匹配（2026-12-20），TWA 全屏行为仍依赖真机 Chrome 验证。
 - 未开启 ProGuard/R8 压缩（保持最小配置，TWA 库反射/资源兼容风险低）；APK 约 3.9 MB。
-- 没有自定义启动页/SplashScreen 资源（使用应用图标与 `windowBackground`），没有通知、后台服务、WebView 或离线缓存（P0 设计不变）。
+- 没有自定义启动页/SplashScreen 资源（使用应用图标与 `windowBackground`），没有通知、后台服务、WebView 或离线缓存（这是 TWA 启动器的限制；原生壳单独提供 WebView 与后台保活）。
 - 更换签名 key、清除 `android/keystore` 或修改包名都属于不兼容升级：必须同步更新 assetlinks、重新构建 web 发布集，并卸载重装客户端。
 
 
@@ -220,7 +220,7 @@ $ scripts/build-android.sh             # release, assetlinks 一致
 - 产物：`dist/android/platform-0.1.0-native.apk`（release，复用 `android/keystore` 签名）与 `-native-debug.apk`；构建：`scripts/build-android-native.sh [--start-url URL] [--release|--debug]`。
 - WebView 加载同一 `pwa.origin`；仅同源主 frame 留在 WebView，外部 https 交系统浏览器；禁止 file/content/mixed；不忽略 SSL；debug 构建才启用 WebView 调试。
 - 网页文件上传走 `onShowFileChooser` → 系统 SAF 多选；http/https 下载走 DownloadManager（带 WebView Cookie）；PWA 自身 Blob 保存通过 `PlatformNative` 分块桥写入 Downloads（token 每次页面加载随机，仅主页面注入），TWA/桌面仍走原 anchor 逻辑。
-- 安装后在原生壳首次配对（WebView 存储独立于 TWA/Chrome，不能复用 TWA 设备密钥）；与 TWA 可同时安装。未做 Android 真机验证；无 Keystore/扩展宿主/后台服务/服务器工作区 DocumentsProvider。
+- 安装后在原生壳首次配对（WebView 存储独立于 TWA/Chrome，不能复用 TWA 设备密钥）；与 TWA 可同时安装。无 Keystore/扩展宿主/服务器工作区 DocumentsProvider；后台保活见 §14（前台服务 + 常驻通知）。
 
 
 ## 12. 分辨率、屏幕尺寸与系统栏适配（2026-12-27）
@@ -246,3 +246,15 @@ $ scripts/build-android.sh             # release, assetlinks 一致
   - http/https 下载走 DownloadManager（带 WebView Cookie）；blob/data 不自动处理；
   - 暂存文件由 `finishTransfer` 提交，重启清理 `.part`/孤儿文件/索引临时文件；PWA 关闭只取消未提交的暂存，不删除已提交暂存。
 - 偏差：全局 `usesCleartextTraffic=true` 是为了允许取送页打开 http；PWA 主 WebView 仍由原 OriginPolicy 限制 HTTPS；如安全评审要求全局禁止明文需拆分网络策略。模拟器已验证 share intent/预填、暂存桥 33 项单测、provider chooser、本地 http 页面/cookie；模拟器镜像缺`download`系统服务，下载落盘未端到端验证。
+
+
+## 14. 原生壳后台保活与恢复（2026-12-29）
+
+原生壳默认在 `onCreate`/`onResume` 启动 `PlatformKeepAliveService`（`specialUse` 前台服务），常驻通知显示“Platform 保持连接”，避免应用切到后台后进程/WebView 被系统当作普通缓存进程回收、切回时整页重新加载：
+
+- Android 13+ 首次启动请求 `POST_NOTIFICATIONS`；用户拒绝通知权限时服务仍可存在，但常驻通知可能不可见，应用会给出提示。
+- 通知栏提供 **暂停后台保活** 动作：停止当前前台服务；回到应用（`onResume`）会恢复默认开启。用户从最近任务划掉应用（`stopWithTask`）或返回退出时停止服务。
+- `MainActivity.onResume()` 在恢复 WebView 后调用 `window.__platformOnForeground()`；PWA 同时监听 `visibilitychange` / `pageshow` / `focus` / `online`，在 `disconnected`/`reconnecting` 状态立即 `connect()`（`Connection.connect()` 在重连退避期间会立即重试），不重建 Shell/layout。
+- 这不是绝对保真：Android 仍可在低内存、强制停止、厂商省电策略下杀进程；此时切回仍会重新加载，只是前台服务显著降低普通后台回收概率。TWA/纯 PWA 不能在网页层启动前台服务。
+- 未使用 WakeLock/WifiLock，也未做开机自启；若需要后台期间持续传输（而非仅避免重载），下一步应把协议连接下沉到原生 Service（见 [architecture.md](architecture.md) 的后台方案讨论）。
+- 模拟器验证（Android 16，debug APK）：允许通知后服务为 `isForeground=true`，HOME 25–30 秒后进程仍为同一 PID，切回显示原 Shell 且未重新加载；通知栏“暂停后台保活”可停止服务，回到应用后自动恢复。测试设备已清理。真机/Doze/厂商 ROM 仍需验证。

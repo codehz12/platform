@@ -76,6 +76,7 @@ platformd（Ubuntu，用户级 systemd）
 ## 当前边界
 
 - 真实 Android 平板/折叠屏/IME/第三方站点登录需真机确认；模拟器和 ARM64 VM 已覆盖构建、服务端/客户端单测与部分 Android 流程。
+- 原生壳默认使用前台服务保持 WebView 进程；Android 仍可强制回收，TWA/PWA 不能使用该机制。
 - 浏览器 View 是语义截图浏览器，不是完整桌面/浏览器替代；Tailscale 直连/DERP 路径诊断尚未实现。
 - 网页取送尚未实现自动登录/验证码、自动下载回传工作区；本地取送页是受控最小 WebView。
 - code-server profile 同步默认关闭；扩展复制可能受 VS Code 版本、扩展许可证影响。

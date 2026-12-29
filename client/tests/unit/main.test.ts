@@ -268,6 +268,38 @@ describe('startApplication pairing and lifecycle', () => {
     expect(app.shell.isMounted).toBe(true)
   })
 
+  it('retries immediately when the page becomes visible or the native shell reports foreground', async () => {
+    const { connection, windowLike } = await start()
+    expect(connection.connectCalls).toBe(1)
+
+    connection.emit('reconnecting')
+    await flush()
+    const visibility = new Event('visibilitychange')
+    document.dispatchEvent(visibility)
+    await flush()
+    expect(connection.connectCalls).toBe(2)
+
+    windowLike.dispatch('pageshow')
+    await flush()
+    expect(connection.connectCalls).toBe(3)
+
+    connection.emit('reconnecting')
+    const hook = (windowLike.window as ClientWindowLike & {
+      __platformOnForeground?: () => void
+    }).__platformOnForeground
+    expect(hook).toBeTypeOf('function')
+    hook?.()
+    await flush()
+    expect(connection.connectCalls).toBe(4)
+
+    connection.emit('ready')
+    await flush()
+    windowLike.dispatch('focus')
+    document.dispatchEvent(new Event('visibilitychange'))
+    await flush()
+    expect(connection.connectCalls).toBe(4)
+  })
+
   it('shows reconnecting/blocked states and offers a manual connect retry', async () => {
     const { connection, root } = await start()
 

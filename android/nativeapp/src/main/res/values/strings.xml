@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Platform Native</string>
+    <string name="keepalive_channel_name">后台连接</string>
+    <string name="keepalive_channel_description">在应用切到后台时保持连接，避免重新加载</string>
+    <string name="keepalive_title">Platform 保持连接</string>
+    <string name="keepalive_text">正在后台保持连接，点击返回应用</string>
+    <string name="keepalive_stop_action">暂停后台保活</string>
 </resources>

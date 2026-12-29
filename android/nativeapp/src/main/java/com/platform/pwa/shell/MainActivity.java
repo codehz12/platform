@@ -1,5 +1,6 @@
 package com.platform.pwa.shell;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.DownloadManager;
@@ -60,6 +61,7 @@ public final class MainActivity extends Activity {
 
     private static final String START_URL_META = "com.platform.pwa.shell.START_URL";
     private static final int REQUEST_FILE_CHOOSER = 1001;
+    private static final int REQUEST_NOTIFICATIONS = 1002;
     private static final int MAX_FILE_CHOOSER_RESULTS = 50;
     private static final int MAX_COOKIE_HEADER_CHARS = 32 * 1024;
     private static final int BACKGROUND_COLOR = Color.rgb(0x11, 0x18, 0x27);
@@ -71,6 +73,7 @@ public final class MainActivity extends Activity {
     private ValueCallback<Uri[]> pendingFileChooser;
     private String startUrl;
     private boolean pageLoadFailed;
+    private boolean notificationPermissionRequested;
     private Object backCallback;
 
     @Override
@@ -141,6 +144,20 @@ public final class MainActivity extends Activity {
             }
         }
         webView.loadUrl(initialUrl);
+        startKeepAlive();
+    }
+
+    private void startKeepAlive() {
+        if (!notificationPermissionRequested
+                && Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+            notificationPermissionRequested = true;
+            requestPermissions(
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                    REQUEST_NOTIFICATIONS);
+        }
+        PlatformKeepAliveService.start(this);
     }
 
     // --- Share Target URL (ACTION_SEND text/plain) ------------------------------
@@ -334,10 +351,16 @@ public final class MainActivity extends Activity {
         if (view != null) {
             try {
                 view.onResume();
+                view.evaluateJavascript(
+                        "window.__platformOnForeground && window.__platformOnForeground()",
+                        null);
             } catch (RuntimeException ignored) {
-                // WebView already torn down.
+                // WebView already torn down or the page has not mounted its bridge.
             }
         }
+        // If the user paused keep-alive from the notification while in another
+        // app, resuming Platform restores the default foreground-service state.
+        startKeepAlive();
     }
 
     @Override
@@ -345,7 +368,24 @@ public final class MainActivity extends Activity {
         releasePendingFileChooser(null);
         unregisterBackCallback();
         cleanupWebView();
+        if (isFinishing()) {
+            PlatformKeepAliveService.stop(this);
+        }
         super.onDestroy();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(
+            int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_NOTIFICATIONS
+                && (grantResults.length == 0
+                        || grantResults[0] != PackageManager.PERMISSION_GRANTED)) {
+            Toast.makeText(
+                    this,
+                    "未授予通知权限，后台保活通知可能不可见",
+                    Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void cleanupWebView() {

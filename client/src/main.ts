@@ -202,6 +202,8 @@ class ClientController {
   private statusUnsubscribe?: Unsubscribe
   private clientUpdate?: ClientUpdateMonitor
   private unloadHandler?: () => void
+  private foregroundHandler?: () => void
+  private foregroundNativeHandler?: () => void
   private shareHashHandler?: () => void
   private shareOpening = false
   private shareAttempted = false
@@ -223,6 +225,7 @@ class ClientController {
 
   async start(): Promise<void> {
     this.attachUnload()
+    this.attachForeground()
     this.attachShareHashListener()
     this.attachClientUpdate()
     this.statusUnsubscribe = this.app.connection.onStatusChange((state, error) => {
@@ -252,6 +255,7 @@ class ClientController {
     if (this.closed) return
     this.closed = true
     this.detachUnload()
+    this.detachForeground()
     this.detachShareHashListener()
     this.clientUpdate?.dispose()
     this.clientUpdate = undefined
@@ -848,6 +852,60 @@ class ClientController {
   private clearOverlay(): void {
     this.overlay?.remove()
     this.overlay = undefined
+  }
+
+  /** Reconnect immediately when the page becomes visible again. */
+  private attachForeground(): void {
+    const handler = (): void => {
+      this.handleForeground(false)
+    }
+    this.foregroundHandler = handler
+    this.document.addEventListener('visibilitychange', handler)
+    this.windowLike?.addEventListener?.('pageshow', handler)
+    this.windowLike?.addEventListener?.('focus', handler)
+    this.windowLike?.addEventListener?.('online', handler)
+    const windowWithHook = this.windowLike as
+      | (ClientWindowLike & { __platformOnForeground?: () => void })
+      | undefined
+    if (windowWithHook !== undefined) {
+      const nativeHandler = (): void => {
+        this.handleForeground(true)
+      }
+      this.foregroundNativeHandler = nativeHandler
+      windowWithHook.__platformOnForeground = nativeHandler
+    }
+  }
+
+  private detachForeground(): void {
+    const handler = this.foregroundHandler
+    const nativeHandler = this.foregroundNativeHandler
+    this.foregroundHandler = undefined
+    this.foregroundNativeHandler = undefined
+    if (handler !== undefined) {
+      this.document.removeEventListener('visibilitychange', handler)
+      this.windowLike?.removeEventListener?.('pageshow', handler)
+      this.windowLike?.removeEventListener?.('focus', handler)
+      this.windowLike?.removeEventListener?.('online', handler)
+    }
+    const windowWithHook = this.windowLike as
+      | (ClientWindowLike & { __platformOnForeground?: () => void })
+      | undefined
+    if (
+      windowWithHook !== undefined &&
+      nativeHandler !== undefined &&
+      windowWithHook.__platformOnForeground === nativeHandler
+    ) {
+      delete windowWithHook.__platformOnForeground
+    }
+  }
+
+  private handleForeground(force: boolean): void {
+    if (this.closed) return
+    if (!force && this.document.visibilityState === 'hidden') return
+    const status = this.app.connection.status
+    if (status === 'disconnected' || status === 'reconnecting') {
+      this.app.connection.connect?.()
+    }
   }
 
   private attachUnload(): void {

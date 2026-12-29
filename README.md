@@ -27,7 +27,7 @@ Ubuntu 上的插件化低带宽远程应用平台：在 Android 平板上通过�
 ### 最近验证（2026-12-26）
 
 - Go：**118 测试文件 / 740 测试函数**，全量通过；
-- Client：**62 文件 / 762 测试通过**；
+- Client：**62 文件 / 763 测试通过**；
 - Playwright E2E：**14 项通过**；
 - Android：native JUnit **41 项**；debug/release APK 构建与签名校验；
 - ARM64 QEMU VM：Go 全量 + client typecheck/unit/build 通过（修复了 2 个 TCG 时序敏感测试后复跑通过）；
@@ -126,12 +126,12 @@ $HOME/android-emulator/
 
 ## 当前限制与注意
 
-- 原生 Android 壳已通过 KVM 模拟器验证配对、WSS、Blob 保存桥、SAF 上传、管理页、更新提示/下载/系统安装确认（0.1.0→0.1.1 实际安装成功）；中文 IME、DSH/code-server iframe、后台/Doze、真实平板 WebView 版本仍需真机确认。
+- 原生 Android 壳已通过 KVM 模拟器验证配对、WSS、Blob 保存桥、SAF 上传、管理页、更新提示/下载/系统安装确认（0.1.0→0.1.1 实际安装成功）、前台服务后台保活（HOME 30 秒后同一 PID、切回不重载）；中文 IME、DSH/code-server iframe、Android 强制停止/厂商 Doze、真实平板 WebView 版本仍需真机确认。
 - 无 OS/UID 沙箱；插件与 `platformd` 同 UID。owner 模式是单用户受信任部署模式，不是多用户安全隔离。
 - 仓库信任根、监听/TLS、`[admin] mode`、DSH/code-server 配置仍为本地配置；远程仅结构化只读/锁定说明。
 - WebTask：不转发 Cookie；需要登录/JS/验证码的站点回退到客户端浏览器/本地取送 WebView；不持久化 URL，`interrupted` 需重新发起；任务 TTL 1 小时；最大 2 GiB。
 - 网页取送：本地取送 WebView 仅做地址栏/阅读/登录/文件选择，不是完整浏览器；暂存文件保留最近 20 个、上限 2 GiB；本地取送页允许 http/https（因此原生应用 `usesCleartextTraffic=true`，PWA 主 WebView 仍强制 HTTPS/mixed NEVER）；Chrome/系统浏览器共享 URL 的自动中转仍需真实站点验证；不支持自动验证码/全站自动操作。
-- 原生壳尚未实现 Keystore 设备密钥、WebView Extension host、前台服务/通知、服务器工作区 `DocumentsProvider`、网站 `blob:`/`data:` 下载自动拦截。
+- 原生壳尚未实现 Keystore 设备密钥、WebView Extension host、服务器工作区 `DocumentsProvider`、网站 `blob:`/`data:` 下载自动拦截；前台服务/通知后台保活已实现（Android 13+ 通知权限、常驻通知可暂停，见 [docs/android-twa.md](docs/android-twa.md) §14）。
 - 浏览器是语义截图浏览器，不是完整远程桌面；复杂站点/视频/验证码仍受限。
 - Android TWA 真机安装/assetlinks 在线校验与真实设备行为需用户侧最终确认；模拟器不能完全替代真机。
 
