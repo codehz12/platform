@@ -4,7 +4,7 @@
 # 用法：scripts/build-release.sh [--version VER] [--out DIR] [--web-dir DIR]
 #                               [--no-web-build] [--force]
 #
-# - 默认版本 0.1.0，产物输出到 <repo>/dist/release-<version>/。
+# - 默认版本 0.1.1，产物输出到 <repo>/dist/release-<version>/。
 # - 默认先在 client/ 运行 `pnpm build`，再把 client/dist 复制为 web/；
 #   指定 --web-dir 时直接使用该构建产物目录（不自动运行 pnpm build）；
 #   --no-web-build 使用已有的 client/dist。
@@ -17,7 +17,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 CALLER_PWD="$(pwd)"
 
-VERSION="0.1.0"
+VERSION="0.1.1"
 OUT=""
 WEB_DIR_ARG=""
 FORCE=0
@@ -40,7 +40,7 @@ Build a platform release set:
   <out>/VERSION              (version + SHA-256 manifest of bin/ and web/)
 
 options:
-  --version VER       release version (default: 0.1.0)
+  --version VER       release version (default: 0.1.1)
   --out DIR           output release directory (default: <repo>/dist/release-<VER>)
   --web-dir DIR       prebuilt PWA directory to copy as web/ (default: <repo>/client/dist)
                       Supplying this skips the automatic `pnpm build` in client/.

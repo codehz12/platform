@@ -24,7 +24,7 @@ Android 平板
 ```bash
 scripts/build-release.sh
 scripts/install-release.sh --install-service --install-example-config \
-  --force dist/release-0.1.0
+  --force dist/release-0.1.1
 
 platform setup
 platform doctor
@@ -120,7 +120,7 @@ Chrome 分享 URL 到原生 Android 壳（`Platform Native`）时，会打开文
 
 ### 方式 B：TWA 启动器（可选）
 
-按 [android-twa.md](android-twa.md) 构建/安装 `platform-0.1.0-twa.apk`。
+按 [android-twa.md](android-twa.md) 构建/安装 `platform-0.1.1-twa.apk`。
 包名 `com.platform.pwa`，需要对应的 Digital Asset Links；如果验证不可用会退回
 Custom Tab。它只是打开同一个 PWA 的薄启动器。
 
@@ -131,7 +131,7 @@ scripts/build-android-native.sh --debug     # 调试
 scripts/build-android-native.sh             # release
 ```
 
-安装 `dist/android/platform-0.1.0-native.apk`，应用名 **Platform Native**，包名
+安装 `dist/android/platform-0.1.1-native.apk`，应用名 **Platform Native**，包名
 `com.platform.pwa.shell`。与 TWA 可并存；首次打开需要在 WebView 中重新配对。
 
 原生壳支持应用内提示更新：服务器发布 `web/update.json`（见
@@ -157,7 +157,7 @@ scripts/build-android-native.sh             # release
 source $HOME/android-emulator/env.sh
 $HOME/android-emulator/scripts/start-emulator.sh
 $HOME/android-emulator/scripts/wait-boot.sh
-adb install -r "<repo>/dist/android/platform-0.1.0-native.apk"
+adb install -r "<repo>/dist/android/platform-0.1.1-native.apk"
 adb shell am start -n com.platform.pwa.shell/com.platform.pwa.shell.MainActivity
 # 停止
 $HOME/android-emulator/scripts/stop-emulator.sh

@@ -51,7 +51,7 @@ pnpm test:e2e        # Playwright，需要本机 Chromium/测试服务
 
 # 发布/部署（用户级）
 scripts/build-release.sh
-scripts/install-release.sh --force dist/release-0.1.0
+scripts/install-release.sh --force dist/release-0.1.1
 platform setup
 platform doctor
 ```
@@ -71,8 +71,8 @@ scripts/build-android-native.sh          # release，使用 android/keystore 签
 产物：
 
 ```text
-dist/android/platform-0.1.0-native.apk
-dist/android/platform-0.1.0-native-debug.apk
+dist/android/platform-0.1.1-native.apk
+dist/android/platform-0.1.1-native-debug.apk
 ```
 
 原生壳的 WebView、SAF、保存桥和与 TWA 共存说明见 [docs/android-twa.md](docs/android-twa.md) 与 [design/client/android-native-shell-p2-1.md](design/client/android-native-shell-p2-1.md)。

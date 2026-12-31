@@ -80,7 +80,7 @@ export type ConnectionState =
 const CLIENT_CAPABILITIES: readonly string[] = ['pty.v1', 'fs.v1', 'hostterm.v1']
 /** Capabilities the client requires the server to advertise in `welcome`. */
 const DEFAULT_REQUIRED_CAPABILITIES: readonly string[] = ['pty.v1', 'fs.v1']
-const CLIENT_INFO = { name: 'platform-web', version: '0.1.0' } as const
+const CLIENT_INFO = { name: 'platform-web', version: '0.1.1' } as const
 const DEFAULT_HANDSHAKE_TIMEOUT_MS = 15_000
 /** Safety cap for queued frames with empty payloads; bytes are bounded by streamWindow. */
 const MAX_QUEUED_FRAMES = 4096

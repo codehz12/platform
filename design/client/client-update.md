@@ -20,14 +20,14 @@
 ```json
 {
   "schema": 1,
-  "serverVersion": "0.1.0",
+  "serverVersion": "0.1.1",
   "androidNative": {
     "package": "com.platform.pwa.shell",
-    "latestVersionName": "0.1.0",
+    "latestVersionName": "0.1.1",
     "latestVersionCode": 100,
     "minSupportedVersionCode": 100,
     "mandatory": false,
-    "apkUrl": "android/platform-0.1.0-native.apk",
+    "apkUrl": "android/platform-0.1.1-native.apk",
     "sha256": "<hex>",
     "notes": "可选"
   }
@@ -42,7 +42,7 @@
 
 - Native WebView 在 `onPageFinished`（主页面、token 注入同处）注入：
   ```js
-  window.__platformNativeClientInfo = {"package":"com.platform.pwa.shell","versionName":"0.1.0","versionCode":100}
+  window.__platformNativeClientInfo = {"package":"com.platform.pwa.shell","versionName":"0.1.1","versionCode":101}
   ```
   不包含 token；PWA 读取；TWA/Chrome 无该对象，不做原生 APK 更新检查（PWA 随服务器自动更新）。
 - PWA 启动时（Shell 连接 ready/可见且存在 native info）`fetch('/update.json', {cache:'no-store'})`，严格解析；只在同源请求，失败静默/不阻塞主流程。比较 versionCode 与清单：

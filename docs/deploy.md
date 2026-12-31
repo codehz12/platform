@@ -12,10 +12,10 @@ P0 形态：**单用户 + 用户级 systemd（`systemctl --user`）+ `loginctl e
 
 ```bash
 scripts/build-release.sh
-# 可选：--version 0.1.0 --out dist/release-0.1.0 --web-dir client/dist --no-web-build --force
+# 可选：--version 0.1.1 --out dist/release-0.1.1 --web-dir client/dist --no-web-build --force
 ```
 
-- 默认版本 `0.1.0`，输出 `<repo>/dist/release-0.1.0/`（`/dist/` 已加入 `.gitignore`）。
+- 默认版本 `0.1.1`，输出 `<repo>/dist/release-0.1.1/`（`/dist/` 已加入 `.gitignore`）。
 - 默认先在 `client/` 运行 `pnpm build`，把 `client/dist` 复制为 `web/`；`--web-dir DIR` 使用已有构建产物（不再自动构建），`--no-web-build` 使用现有 `client/dist`。
 - 八个二进制由同一次源码调用 `go build` 构建：`bin/platformd`、`bin/platform`、`bin/platform-pty`、`bin/platform-fs`、`bin/platform-hostterm`（可选 hostterm 适配器）、`bin/platform-dsh`（受管内置 DSH Web 插件）、`bin/platform-code-server`（受管内置 code-server 插件）、`bin/platform-browser`（Wave 7 语义浏览器受管内置插件）。脚本使用仓库内缓存（`GOCACHE`/`GOMODCACHE`/`GOPATH` 默认在 `.cache/`）与 `$HOME/.local` 下的 Go 工具链，不依赖系统级 Go；`GOTOOLCHAIN=local`。
 - 发布集只包含 `bin/`、`web/`、`VERSION`；不打包 `client/node_modules`、客户端源码或测试。
@@ -26,7 +26,7 @@ scripts/build-release.sh
 ## 2. 安装 / 升级发布集
 
 ```bash
-scripts/install-release.sh dist/release-0.1.0
+scripts/install-release.sh dist/release-0.1.1
 # 常用选项：--install-service --install-example-config
 # 测试：--prefix "$TMP/prefix"；HOME="$TMP/home" scripts/install-release.sh ...
 ```
@@ -41,7 +41,7 @@ $HOME/.config/platform/config.toml         配置（手工编辑；安装脚本�
 $HOME/.config/systemd/user/platform.service systemd 用户单元（仅 --install-service）
 ```
 
-- **同名 release 已存在**：默认拒绝；`--force` 才替换（先校验新发布集，替换失败恢复旧目录）。**P0 与 P1 发布集当前同为 `0.1.0`**，因此从旧的 P0 `0.1.0` 升级到 P1 必须显式使用 `scripts/install-release.sh --force dist/release-0.1.0`（或先重建为不同版本号），否则 `current` 仍指向旧的 P0 发布集（旧 PWA 没有“已有终端”按钮，也没有 `platform-hostterm`）。
+- **同名 release 已存在**：默认拒绝；`--force` 才替换（先校验新发布集，替换失败恢复旧目录）。当前正式版本为 `0.1.1`，因此从旧的 P0 `0.1.0` 升级到 P1 必须显式使用 `scripts/install-release.sh --force dist/release-0.1.1`（或先重建为不同版本号），否则 `current` 仍指向旧的 P0 发布集（旧 PWA 没有“已有终端”按钮，也没有 `platform-hostterm`）。
 - **`current`**：在 `$PREFIX/lib/platform/` 同目录创建临时符号链接再 `rename` 覆盖，原子切换版本；若 `current` 是普通目录/文件则拒绝。
 - **CLI 链接**：指向 `$PREFIX/lib/platform/current/bin/platform`，经 `current` 走升级。若目标已存在且不是指向本平台 `current` 的链接（包括普通文件/目录），默认拒绝；仅 `--force` 替换（目录仍拒绝）。**不会覆盖用户非平台文件**。
 - **systemd 单元**：仅 `--install-service` 写入 `$HOME/.config/systemd/user/platform.service`（内容来自 `deploy/platform.service`）。已存在且内容相同则跳过；内容不同默认拒绝，`--force-service` 才先备份到 `platform.service.bak.<时间>.<后缀>` 再替换。自定义 `--prefix` 时会把单元里的 `%h/.local/lib/platform/current` 渲染为实际前缀路径。

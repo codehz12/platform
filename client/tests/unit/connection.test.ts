@@ -351,7 +351,7 @@ describe('ConnectionImpl', () => {
       kind: 'hello',
       auth: { deviceId: 'dev-1', token: 'token-1' },
       capabilities: ['pty.v1', 'fs.v1', 'hostterm.v1'],
-      client: { name: 'platform-web', version: '0.1.0' },
+      client: { name: 'platform-web', version: '0.1.1' },
     })
     expect(hello.payload).toHaveLength(0)
     expect(h.auth.ensureToken).toHaveBeenCalledTimes(1)
