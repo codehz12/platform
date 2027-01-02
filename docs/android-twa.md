@@ -1,5 +1,7 @@
 # Android TWA 启动器（Platform）
 
+> 当前发布物（2027-01-02）：`platform-0.1.1-twa.apk`，versionName `0.1.1` / versionCode `101`，SHA-256 `7ccd5dfaaa75bf0cc6b4d1b32aa4d88c491fcabd612468af46af80ee6746a5ea`。下文 2026-12-20 的状态与第 7 节输出保留为 `0.1.0` 轮次历史；真机安装/TWA 全屏启动仍待验证。
+>
 > 状态（2026-12-20 更新）：**APK 已构建、签名并通过本地校验**；Tailscale Serve 已启用并代理 `/` 到 `http://127.0.0.1:8787`，在线 `/.well-known/assetlinks.json` 返回 200 且与仓库内容一致（2026-12-20 审计）。当前环境仍没有可用 Android 设备/模拟器，`adb` 在沙箱内无法启动，因此**真机安装/TWA 全屏启动尚未验证**；启用 Serve 后的真机验证步骤仍见第 8 节。详见 [Android P2-0 审计](recon/android-p2-0-audit.md)。
 >
 > 本页只描述 TWA 启动器；部署入口、配置与配对的完整说明见 [deploy.md](deploy.md)，设计决策见 [decision 0003](../design/decisions/0003-android-twa-launcher.md)（TLS 入口仍见 [decision 0002](../design/decisions/0002-pwa-tls-trust.md)）。
@@ -8,11 +10,11 @@
 
 | 项目 | 值 |
 |---|---|
-| APK | `dist/android/platform-0.1.0-twa.apk`（3,900,401 字节；另有同名 `.sha256`） |
-| APK SHA-256 | `134ba334a7948cd558093679ebb566f38bd334bbe75b366301f700f2115b1865` |
+| APK | `dist/android/platform-0.1.1-twa.apk`（3,900,401 字节；另有同名 `.sha256`） |
+| APK SHA-256 | `7ccd5dfaaa75bf0cc6b4d1b32aa4d88c491fcabd612468af46af80ee6746a5ea` |
 | 包名 | `com.platform.pwa` |
 | 应用显示名 | `Platform` |
-| 版本 | `versionName 0.1.0`，`versionCode 100` |
+| 版本 | `versionName 0.1.1`，`versionCode 101` |
 | minSdk / targetSdk / compileSdk | `24` / `36` / `36` |
 | 启动 Activity | `com.google.androidbrowserhelper.trusted.LauncherActivity`（AndroidX Browser Helper 的 TWA 启动器，不是 WebView 壳） |
 | 启动 URL | `https://<node>.<tailnet>.ts.net/` |
@@ -22,7 +24,7 @@
 
 APK 只包含 dex/资源/图标，没有原生 `.so`，因此与 ABI 无关；`dist/` 已在 `.gitignore` 中，APK 不提交。
 
-`versionCode` 由 `x.y.z` 版本号按 `major*10000 + minor*100 + patch` 计算（`0.1.0` → `100`）。升级时先提升 `client/package.json` 的版本，再重新构建；同一应用升级必须始终使用同一把 release key。
+`versionCode` 由 `x.y.z` 版本号按 `major*10000 + minor*100 + patch` 计算（`0.1.1` → `101`）。升级时先提升 `client/package.json` 的版本，再重新构建；同一应用升级必须始终使用同一把 release key。
 
 ## 2. 入口 URL 与 Tailscale
 
@@ -106,7 +108,7 @@ android/
 - 指纹来源是签名后 APK 的 `Signer #1 certificate SHA-256 digest`（`apksigner verify --print-certs`），构建脚本同时用 `keytool -list -v` 读取 keystore 证书做交叉校验；格式为 Android assetlinks 要求的大写十六进制冒号分隔。
 - 一致性流程：`scripts/build-android.sh` 默认**校验** assetlinks 是否与本次 APK 签名证书一致；不一致时失败并提示重跑 `--update-assetlinks`。带 `--update-assetlinks` 时会从 APK 证书重写 `client/public/.well-known/assetlinks.json`，随后执行 `pnpm build` 刷新 `client/dist`（`--skip-web-build` 可跳过 pnpm 但会提示手动构建）。脚本还会在 `client/dist/.well-known/assetlinks.json` 存在时比较二者，防止 web 产物过期。
 - 口令、私钥不会进入 assetlinks 或文档；assetlinks 只含公开的包名与证书指纹。
-- `pnpm build`（Vite）会把 `client/public/.well-known/assetlinks.json` 复制到 `client/dist/.well-known/assetlinks.json`（已确认存在且与 public 版本逐字节相同）。`scripts/build-release.sh` 用 `cp -a "$WEB_SRC/." "$STAGE/web/"` 复制，包含点目录；`dist/release-0.1.0/` 已在本轮末尾重新构建（`--force --no-web-build`），其中 `web/.well-known/assetlinks.json` 与新图标均已包含；以后若再改图标/manifest/assetlinks，请重新构建发布集。
+- `pnpm build`（Vite）会把 `client/public/.well-known/assetlinks.json` 复制到 `client/dist/.well-known/assetlinks.json`（已确认存在且与 public 版本逐字节相同）。`scripts/build-release.sh` 用 `cp -a "$WEB_SRC/." "$STAGE/web/"` 复制，包含点目录；`dist/release-0.1.1/` 已在本轮末尾重新构建（`--force --no-web-build`），其中 `web/.well-known/assetlinks.json` 与新图标均已包含；以后若再改图标/manifest/assetlinks，请重新构建发布集。
 - 静态服务验证：用 `httpapi.New(httpapi.Options{StaticDir: "client/dist"})` 构造 handler 后请求 `GET /.well-known/assetlinks.json`，得到 `200`、`Content-Type: application/json`、324 字节、内容含包名与指纹；`/manifest.webmanifest`、`/icons/icon-192.png`、`/favicon.ico`、`/` 也都返回 200。`go test ./internal/httpapi` 通过。未修改 `internal/httpapi`。
 
 ## 6. 项目内工具链与复现
@@ -140,11 +142,13 @@ PLATFORM_MAVEN_MIRROR=aliyun scripts/build-android.sh
 ```
 
 - 构建脚本用项目内 JDK/Gradle/SDK，设置 `JAVA_HOME`、`ANDROID_HOME`/`ANDROID_SDK_ROOT`、`ANDROID_USER_HOME`、`GRADLE_USER_HOME`；优先使用 `.cache/android/gradle-8.11.1/bin/gradle`，并已用 seeded 缓存验证 `./gradlew` 可用。
-- 环境已知坑：仓库路径含空格（`new project`）会让 `sdkmanager` shell 脚本把 `-Dcom.android.sdklib.toolsdir=$APP_HOME` 拆开，报出“无法获取源列表/找不到主类”的假网络错误；`scripts/android-bootstrap.sh` 直接调用 `SdkManagerCli` 的 Java 入口并用 `ANDROID_USER_HOME` 指向项目内，绕开该问题。AGP lint 可能打印 `Unable to initialize metrics, ensure /home/<user>/.android is writable`，只是 AGP 指标不可写，不影响构建，也不会把缓存写到 `$HOME`。
+- 环境已知坑：仓库路径含空格时会让 `sdkmanager` shell 脚本把 `-Dcom.android.sdklib.toolsdir=$APP_HOME` 拆开，报出“无法获取源列表/找不到主类”的假网络错误；`scripts/android-bootstrap.sh` 直接调用 `SdkManagerCli` 的 Java 入口并用 `ANDROID_USER_HOME` 指向项目内，绕开该问题。AGP lint 可能打印 `Unable to initialize metrics, ensure /home/<user>/.android is writable`，只是 AGP 指标不可写，不影响构建，也不会把缓存写到 `$HOME`。
 - 实际耗时：JDK/Gradle/cmdline-tools 下载与解压合计约 3–4 分钟（cmdline-tools 约 40 MB/s、Gradle 约 4–5 MB/s、JDK 约 2 MB/s）；首次 `assembleRelease` 在依赖基本就绪后约 38 秒；最终增量构建约 6 秒。离线复现依赖 `.cache/android/gradle` 中的缓存。
 - Gradle 依赖解析：`PLATFORM_MAVEN_MIRROR=aliyun` 时按 Aliyun google/central/gradle-plugin → 官方仓库的顺序；不设置时只用官方仓库。下载包与缓存都在 `.cache/android/downloads/`、`.cache/android/gradle/`。
 
 ## 7. 本地验证记录
+
+> 2027-01-02 对 `platform-0.1.1-twa.apk` 复核：`aapt2` 输出 `versionCode=101 versionName=0.1.1`，`apksigner` v2/v3 验证通过，签名证书指纹不变；SHA-256 见 §1。以下 2026-12-20 的完整输出保留为 `0.1.0` 轮次记录。
 
 ```text
 $ scripts/build-android.sh             # release, assetlinks 一致
@@ -171,12 +175,12 @@ $ scripts/build-android.sh             # release, assetlinks 一致
 前置：Tailscale 管理端已为该 tailnet 启用 MagicDNS 与 HTTPS，手机已登录同一 tailnet。以下步骤没有在当前环境执行。
 
 1. **核对源**：`platformd` 配置的 `[pwa] origin` 必须是 `https://<node>.<tailnet>.ts.net`（或重建 APK 时用的 `--start-url`）。若主机名变了，按 §2 重建 APK 并改配置。
-2. **部署 web / 必要时重打发布集**（`dist/release-0.1.0` 已包含 `assetlinks.json` 与新图标）：
+2. **部署 web / 必要时重打发布集**（`dist/release-0.1.1` 已包含 `assetlinks.json` 与新图标）：
    ```bash
    # 若之后又改过图标/manifest/assetlinks 再重建：
    (cd client && pnpm build)
-   scripts/build-release.sh --version 0.1.0 --force --no-web-build
-   scripts/install-release.sh dist/release-0.1.0 --force
+   scripts/build-release.sh --version 0.1.1 --force --no-web-build
+   scripts/install-release.sh dist/release-0.1.1 --force
    systemctl --user restart platform.service
    ```
    确认发布集里 `web/.well-known/assetlinks.json` 存在（`VERSION` 会包含它），并且服务在 `127.0.0.1:8787` 就绪。
@@ -192,7 +196,7 @@ $ scripts/build-android.sh             # release, assetlinks 一致
    curl -fsS https://<node>.<tailnet>.ts.net/manifest.webmanifest
    ```
    若手机实际访问的 origin 与上面不同，TWA 启动的 URL 和配置都必须改成手机用的那个 origin，并重新构建。
-5. **安装 APK**（手机先连上 tailnet；需要 Chrome 或支持 Custom Tabs 的浏览器）：通过 USB 执行 `adb install -r dist/android/platform-0.1.0-twa.apk`（`adb` 需在可写 `$HOME/.android` 或设置 `ANDROID_USER_HOME` 的机器上运行），或把 APK 传到手机后授权“安装未知应用”。首次安装/升级必须使用同一把 release key；若误装过 debug/其他签名的同包名应用，先卸载旧应用。
+5. **安装 APK**（手机先连上 tailnet；需要 Chrome 或支持 Custom Tabs 的浏览器）：通过 USB 执行 `adb install -r dist/android/platform-0.1.1-twa.apk`（`adb` 需在可写 `$HOME/.android` 或设置 `ANDROID_USER_HOME` 的机器上运行），或把 APK 传到手机后授权“安装未知应用”。首次安装/升级必须使用同一把 release key；若误装过 debug/其他签名的同包名应用，先卸载旧应用。
 6. **验证表现**：
    - 打开 “Platform”：若 assetlinks 可访问且匹配 → TWA 全屏启动、无地址栏，最近任务中显示应用名/图标；站点数据与 Chrome 的该 origin 共用。
    - 若 assetlinks 不可达/内容不匹配/未用同一证书 → Browser Helper 退回带工具栏的 Custom Tab（不是 TWA 生效）；必须先修好 HTTPS 文件与指纹。
@@ -217,7 +221,7 @@ $ scripts/build-android.sh             # release, assetlinks 一致
 ## 11. 原生混合壳 P2-1（2026-12-25）
 
 - 独立应用 `com.platform.pwa.shell`（label `Platform Native`），与 TWA `com.platform.pwa` 并存；不修改 TWA 或 `assetlinks.json`。
-- 产物：`dist/android/platform-0.1.0-native.apk`（release，复用 `android/keystore` 签名）与 `-native-debug.apk`；构建：`scripts/build-android-native.sh [--start-url URL] [--release|--debug]`。
+- 产物：`dist/android/platform-0.1.1-native.apk`（release，复用 `android/keystore` 签名）与 `-native-debug.apk`；构建：`scripts/build-android-native.sh [--start-url URL] [--release|--debug]`。
 - WebView 加载同一 `pwa.origin`；仅同源主 frame 留在 WebView，外部 https 交系统浏览器；禁止 file/content/mixed；不忽略 SSL；debug 构建才启用 WebView 调试。
 - 网页文件上传走 `onShowFileChooser` → 系统 SAF 多选；http/https 下载走 DownloadManager（带 WebView Cookie）；PWA 自身 Blob 保存通过 `PlatformNative` 分块桥写入 Downloads（token 每次页面加载随机，仅主页面注入），TWA/桌面仍走原 anchor 逻辑。
 - 安装后在原生壳首次配对（WebView 存储独立于 TWA/Chrome，不能复用 TWA 设备密钥）；与 TWA 可同时安装。无 Keystore/扩展宿主/服务器工作区 DocumentsProvider；后台保活见 §14（前台服务 + 常驻通知）。

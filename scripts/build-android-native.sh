@@ -109,5 +109,6 @@ fi
 mkdir -p "$OUT_DIR"
 OUT="$OUT_DIR/platform-${VERSION}-native${SUFFIX}.apk"
 cp -f "$APK" "$OUT"
-sha256sum "$OUT" > "$OUT.sha256"
+SHA256="$(sha256sum "$OUT" | awk '{print $1}')"
+printf '%s  %s\n' "$SHA256" "$(basename "$OUT")" > "$OUT.sha256"
 log "APK: $OUT"

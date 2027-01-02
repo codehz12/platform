@@ -107,10 +107,10 @@ else
 fi
 
 # --- Android SDK packages ----------------------------------------------------
-# The repository path contains a space ("new project"), and the sdkmanager
-# wrapper script eval-splits -Dcom.android.sdklib.toolsdir=$APP_HOME, so it
-# cannot work from this checkout. Invoke the SDK manager's Java entry point
-# directly with properly quoted arguments instead.
+# The repository path may contain a space, and the sdkmanager wrapper script
+# eval-splits -Dcom.android.sdklib.toolsdir=$APP_HOME, so it cannot work from
+# such a checkout. Invoke the SDK manager's Java entry point directly with
+# properly quoted arguments instead.
 sdk_manager() {
   local app_home="$SDK/cmdline-tools/latest"
   "$JDK_DIR/bin/java" \
